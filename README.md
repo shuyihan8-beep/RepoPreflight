@@ -94,7 +94,7 @@ These exit codes allow RepoPreflight to work naturally in local scripts and CI p
 
 ## GitHub Actions
 
-During development and pre-release, another repository can run RepoPreflight with:
+Another repository can run the stable v0.1.0 RepoPreflight Action with:
 
 ```yaml
 name: RepoPreflight
@@ -116,10 +116,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run RepoPreflight
-        uses: shuyihan8-beep/RepoPreflight@main
+        uses: shuyihan8-beep/RepoPreflight@v0.1.0
 ```
 
-`@main` is the development/pre-release reference; a stable GitHub Action release has not been published yet. When the Action scans the repository root, its `.repopreflight.yml` configuration is loaded automatically.
+`@v0.1.0` is the first stable public Action reference. When the Action scans the repository root, its `.repopreflight.yml` configuration is loaded automatically.
 
 ## Security
 
