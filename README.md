@@ -96,7 +96,7 @@ These exit codes allow PreShipCheck to work naturally in local scripts and CI pi
 
 ## GitHub Actions
 
-Another repository can run the stable v0.1.0 PreShipCheck Action with:
+Another repository can run the stable v0.1.1 PreShipCheck Action with:
 
 ```yaml
 name: PreShipCheck
@@ -118,7 +118,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run PreShipCheck
-        uses: shuyihan8-beep/PreShipCheck@v0.1.0
+        uses: shuyihan8-beep/PreShipCheck@v0.1.1
 ```
 
 When the Action scans the repository root, its `.preshipcheck.yml` configuration is loaded automatically.
