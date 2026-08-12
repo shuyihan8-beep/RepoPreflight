@@ -81,6 +81,35 @@ Output is grouped into secret and repository-health sections. Secret findings ar
 
 The command exits with code `1` when it finds a potential secret and `0` when the repository is clean.
 
+## GitHub Actions
+
+During development and pre-release, another repository can run RepoPreflight with:
+
+```yaml
+name: RepoPreflight
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  repopreflight:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run RepoPreflight
+        uses: shuyihan8-beep/RepoPreflight@main
+```
+
+`@main` is the development/pre-release reference; a stable GitHub Action release has not been published yet. When the Action scans the repository root, its `.repopreflight.yml` configuration is loaded automatically.
+
 ## Tests
 
 ```powershell
