@@ -1,8 +1,36 @@
 # RepoPreflight
 
-RepoPreflight is a small local CLI that scans a repository for potentially leaked secrets before a commit or release.
+RepoPreflight is a lightweight preflight checker for repositories. It detects potentially leaked credentials and repository hygiene problems before commit, merge, or release. Run it locally or as a reusable GitHub Action.
 
-It skips `.git`, `node_modules`, `.venv`, `dist`, and `build` directories.
+## Features
+
+- Detect common leaked credentials
+- Check for README, LICENSE, and `.gitignore`
+- Support project-specific `.repopreflight.yml` configuration
+- Configure warning or fail policies for health checks
+- Ignore additional project paths
+- Provide CLI-friendly exit codes
+- Run through GitHub Actions
+
+## Quick start
+
+Install directly from GitHub and scan the current repository:
+
+```bash
+python -m pip install git+https://github.com/shuyihan8-beep/RepoPreflight.git
+repopreflight .
+```
+
+RepoPreflight requires Python 3.9 or newer.
+
+## Development installation
+
+```bash
+git clone https://github.com/shuyihan8-beep/RepoPreflight.git
+cd RepoPreflight
+python -m pip install -e .
+repopreflight .
+```
 
 ## Supported secret types
 
@@ -13,17 +41,17 @@ It skips `.git`, `node_modules`, `.venv`, `dist`, and `build` directories.
 | `github-personal-access-token` | GitHub personal access tokens | critical |
 | `aws-access-key-id` | AWS access key IDs | critical |
 
-RepoPreflight reports potential secrets based on recognizable formats. Review each finding before removing or rotating a credential.
+RepoPreflight reports potential secrets based on recognizable formats. Review each finding before acting on it.
 
 ## Repository health checks
 
-RepoPreflight also checks the repository root for common project metadata:
+RepoPreflight checks the repository root for common project metadata:
 
 - README: `README.md`, `README.rst`, `README.txt`, or `README`
 - License: `LICENSE`, `LICENSE.md`, `LICENSE.txt`, or `COPYING`
 - `.gitignore`
 
-Missing health files are reported as warnings. They do not change the process exit code; only detected secrets currently cause exit code `1`.
+Missing health files are warnings by default. They do not block the command unless configured with `fail` severity.
 
 ## Configuration
 
@@ -44,42 +72,25 @@ ignore:
   - local-config.txt
 ```
 
-Available health checks are `readme`, `license`, and `gitignore`. Each accepts a boolean or an `enabled`/`severity` mapping. Supported severities are `warning` and `fail`; a missing item at `fail` severity makes the command exit with code `1`.
+Available health checks are `readme`, `license`, and `gitignore`. Each accepts a boolean or an `enabled`/`severity` mapping. Supported severities are `warning` and `fail`.
 
-Without this file, all health checks remain enabled at `warning` severity. Built-in ignored directories continue to apply alongside custom paths. Invalid configuration is reported as an error and stops the scan.
+Without this file, all health checks remain enabled at `warning` severity. Built-in ignored directories continue to apply alongside custom paths. Invalid configuration stops the scan with a clear error.
 
-## Requirements
+## Output and exit codes
 
-- Python 3.9 or newer
-
-## Install locally
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -e .
-```
-
-## Usage
-
-```powershell
-repopreflight C:\path\to\repository
-```
-
-You can also run it without installing the console script:
-
-```powershell
-$env:PYTHONPATH = "src"
-python -m repopreflight C:\path\to\repository
-```
-
-Output is grouped into secret and repository-health sections. Secret findings are printed as `path:line: rule-id [severity]`:
+Secret findings are printed as `path:line: rule-id [severity]`:
 
 ```text
 .env:3: generic-api-key [high]
 ```
 
-The command exits with code `1` when it finds a potential secret and `0` when the repository is clean.
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Pass, including health warnings only |
+| `1` | Blocking secret or fail-level health finding |
+| `2` | Configuration error |
+
+These exit codes allow RepoPreflight to work naturally in local scripts and CI pipelines.
 
 ## GitHub Actions
 
@@ -110,9 +121,12 @@ jobs:
 
 `@main` is the development/pre-release reference; a stable GitHub Action release has not been published yet. When the Action scans the repository root, its `.repopreflight.yml` configuration is loaded automatically.
 
+## Security
+
+RepoPreflight detects potential credentials but does not revoke or rotate them. If a real credential has already been committed or published, revoke or rotate it promptly and handle the exposed repository history appropriately.
+
 ## Tests
 
-```powershell
-$env:PYTHONPATH = "src"
+```bash
 python -m unittest discover -s tests -v
 ```
