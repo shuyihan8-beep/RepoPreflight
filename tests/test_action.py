@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from repopreflight.cli import main
+from preshipcheck.cli import main
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +18,7 @@ class GitHubActionTests(unittest.TestCase):
 
         self.assertTrue(action_path.is_file())
         metadata = yaml.safe_load(action_path.read_text(encoding="utf-8"))
-        self.assertEqual(metadata["name"], "RepoPreflight")
+        self.assertEqual(metadata["name"], "PreShipCheck")
         self.assertEqual(metadata["inputs"]["path"]["default"], ".")
         self.assertEqual(metadata["runs"]["using"], "composite")
 
@@ -26,13 +26,13 @@ class GitHubActionTests(unittest.TestCase):
         action_text = (PROJECT_ROOT / "action.yml").read_text(encoding="utf-8")
 
         self.assertIn("github.action_path", action_text)
-        self.assertIn('python -m pip install "$REPO_PREFLIGHT_ACTION_PATH"', action_text)
-        self.assertIn('repopreflight "$REPO_PREFLIGHT_SCAN_PATH"', action_text)
+        self.assertIn('python -m pip install "$PRESHIPCHECK_ACTION_PATH"', action_text)
+        self.assertIn('preshipcheck "$PRESHIPCHECK_SCAN_PATH"', action_text)
         self.assertNotIn("scan_repository", action_text)
 
     def test_self_test_workflow_is_read_only_and_uses_local_action(self) -> None:
         workflow_text = (
-            PROJECT_ROOT / ".github" / "workflows" / "repopreflight.yml"
+            PROJECT_ROOT / ".github" / "workflows" / "preshipcheck.yml"
         ).read_text(encoding="utf-8")
 
         self.assertIn("actions/checkout@v7", workflow_text)

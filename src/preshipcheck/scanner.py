@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator, Sequence
 
-from repopreflight.rules import RULES, Rule
+from preshipcheck.rules import RULES, Rule
 
 
 IGNORED_DIRECTORIES = frozenset({".git", "node_modules", ".venv", "dist", "build"})

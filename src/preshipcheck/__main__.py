@@ -1,4 +1,4 @@
-from repopreflight.cli import main
+from preshipcheck.cli import main
 
 
 if __name__ == "__main__":

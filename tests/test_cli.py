@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from repopreflight.cli import main
-from repopreflight.scanner import scan_repository
+from preshipcheck.cli import main
+from preshipcheck.scanner import scan_repository
 
 
 OPENAI_TEST_KEY = "sk-proj-" + "a" * 24

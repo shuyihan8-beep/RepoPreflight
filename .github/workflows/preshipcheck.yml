@@ -1,4 +1,4 @@
-name: RepoPreflight
+name: PreShipCheck
 
 on:
   push:
@@ -9,12 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  repopreflight:
+  preshipcheck:
     runs-on: ubuntu-latest
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Run RepoPreflight
+      - name: Run PreShipCheck
         uses: ./

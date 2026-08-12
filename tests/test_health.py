@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from repopreflight.cli import main
-from repopreflight.health import check_repository_health
+from preshipcheck.cli import main
+from preshipcheck.health import check_repository_health
 
 
 class HealthCheckTests(unittest.TestCase):

@@ -4,10 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from repopreflight.cli import main
-from repopreflight.config import ConfigurationError, load_config
-from repopreflight.health import check_repository_health
-from repopreflight.scanner import scan_repository
+from preshipcheck.cli import main
+from preshipcheck.config import ConfigurationError, load_config
+from preshipcheck.health import check_repository_health
+from preshipcheck.scanner import scan_repository
 
 
 class ConfigurationTests(unittest.TestCase):
@@ -45,27 +45,35 @@ class ConfigurationTests(unittest.TestCase):
             ["warning", "warning", "warning"],
         )
 
+    def test_legacy_configuration_filename_is_not_loaded(self) -> None:
+        legacy_name = "." + "repo" + "preflight.yml"
+        self.write(legacy_name, "health:\n  readme: false\n")
+
+        config = load_config(self.repository)
+
+        self.assertTrue(config.health.readme.enabled)
+
     def test_readme_check_can_be_disabled_with_boolean(self) -> None:
-        self.write(".repopreflight.yml", "health:\n  readme: false\n")
+        self.write(".preshipcheck.yml", "health:\n  readme: false\n")
 
         self.assertNotIn("readme", [result.id for result in self.configured_results()])
 
     def test_license_check_can_be_disabled(self) -> None:
         self.write(
-            ".repopreflight.yml",
+            ".preshipcheck.yml",
             "health:\n  license:\n    enabled: false\n",
         )
 
         self.assertNotIn("license", [result.id for result in self.configured_results()])
 
     def test_gitignore_check_can_be_disabled(self) -> None:
-        self.write(".repopreflight.yml", "health:\n  gitignore: false\n")
+        self.write(".preshipcheck.yml", "health:\n  gitignore: false\n")
 
         self.assertNotIn("gitignore", [result.id for result in self.configured_results()])
 
     def test_warning_severity_does_not_fail(self) -> None:
         self.write(
-            ".repopreflight.yml",
+            ".preshipcheck.yml",
             "health:\n  readme:\n    severity: warning\n",
         )
 
@@ -77,7 +85,7 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_fail_severity_is_reflected_in_health_result(self) -> None:
         self.write(
-            ".repopreflight.yml",
+            ".preshipcheck.yml",
             "health:\n  gitignore:\n    enabled: true\n    severity: fail\n",
         )
 
@@ -89,7 +97,7 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_fail_level_health_issue_returns_one(self) -> None:
         self.write(
-            ".repopreflight.yml",
+            ".preshipcheck.yml",
             "health:\n  gitignore:\n    enabled: true\n    severity: fail\n",
         )
 
@@ -101,7 +109,7 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(error, "")
 
     def test_custom_ignored_directory_is_not_scanned(self) -> None:
-        self.write(".repopreflight.yml", "ignore:\n  - fixtures/\n")
+        self.write(".preshipcheck.yml", "ignore:\n  - fixtures/\n")
         self.write("fixtures/secret.env", "API_KEY=test_secret_123\n")
         config = load_config(self.repository)
 
@@ -111,7 +119,7 @@ class ConfigurationTests(unittest.TestCase):
         )
 
     def test_custom_ignored_file_is_not_scanned(self) -> None:
-        self.write(".repopreflight.yml", "ignore:\n  - local-config.txt\n")
+        self.write(".preshipcheck.yml", "ignore:\n  - local-config.txt\n")
         self.write("local-config.txt", "API_KEY=test_secret_123\n")
         config = load_config(self.repository)
 
@@ -121,17 +129,17 @@ class ConfigurationTests(unittest.TestCase):
         )
 
     def test_invalid_yaml_returns_configuration_error(self) -> None:
-        self.write(".repopreflight.yml", "health: [\n")
+        self.write(".preshipcheck.yml", "health: [\n")
 
         exit_code, output, error = self.run_cli()
 
         self.assertEqual(exit_code, 2)
         self.assertEqual(output, "")
-        self.assertIn("Configuration error: cannot parse .repopreflight.yml", error)
+        self.assertIn("Configuration error: cannot parse .preshipcheck.yml", error)
 
     def test_invalid_severity_returns_configuration_error(self) -> None:
         self.write(
-            ".repopreflight.yml",
+            ".preshipcheck.yml",
             "health:\n  readme:\n    severity: critical\n",
         )
 
@@ -163,7 +171,7 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(error, "")
 
     def test_invalid_ignore_path_is_rejected(self) -> None:
-        self.write(".repopreflight.yml", "ignore:\n  - ../outside\n")
+        self.write(".preshipcheck.yml", "ignore:\n  - ../outside\n")
 
         with self.assertRaises(ConfigurationError):
             load_config(self.repository)

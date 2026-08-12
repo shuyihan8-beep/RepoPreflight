@@ -5,7 +5,7 @@ from typing import Any
 import yaml
 
 
-CONFIG_FILENAME = ".repopreflight.yml"
+CONFIG_FILENAME = ".preshipcheck.yml"
 HEALTH_CHECK_IDS = ("readme", "license", "gitignore")
 SEVERITIES = {"warning", "fail"}
 
@@ -28,7 +28,7 @@ class HealthConfig:
 
 
 @dataclass(frozen=True)
-class RepoPreflightConfig:
+class PreShipCheckConfig:
     health: HealthConfig = field(default_factory=HealthConfig)
     ignore: tuple[str, ...] = ()
 
@@ -76,10 +76,10 @@ def _parse_ignore(value: Any) -> tuple[str, ...]:
     return tuple(paths)
 
 
-def load_config(repository: Path) -> RepoPreflightConfig:
+def load_config(repository: Path) -> PreShipCheckConfig:
     config_path = repository / CONFIG_FILENAME
     if not config_path.exists():
-        return RepoPreflightConfig()
+        return PreShipCheckConfig()
 
     try:
         data = yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -113,7 +113,7 @@ def load_config(repository: Path) -> RepoPreflightConfig:
         check_id: _parse_health_check(check_id, health_data.get(check_id, {}))
         for check_id in HEALTH_CHECK_IDS
     }
-    return RepoPreflightConfig(
+    return PreShipCheckConfig(
         health=HealthConfig(**checks),
         ignore=_parse_ignore(data.get("ignore", [])),
     )

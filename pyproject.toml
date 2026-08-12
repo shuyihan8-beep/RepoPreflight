@@ -3,16 +3,16 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "repopreflight"
+name = "preshipcheck"
 version = "0.1.0"
-description = "Scan a local repository for potentially leaked secrets."
+description = "A lightweight pre-release checker for repositories."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 dependencies = ["PyYAML>=6.0,<7"]
 
 [project.scripts]
-repopreflight = "repopreflight.cli:main"
+preshipcheck = "preshipcheck.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

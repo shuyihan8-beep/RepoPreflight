@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from repopreflight.config import HealthCheckConfig, HealthConfig
+from preshipcheck.config import HealthCheckConfig, HealthConfig
 
 
 @dataclass(frozen=True)

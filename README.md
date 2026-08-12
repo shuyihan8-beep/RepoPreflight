@@ -1,12 +1,14 @@
-# RepoPreflight
+# PreShipCheck
 
-RepoPreflight is a lightweight preflight checker for repositories. It detects potentially leaked credentials and repository hygiene problems before commit, merge, or release. Run it locally or as a reusable GitHub Action.
+**Check before you ship.**
+
+PreShipCheck is a lightweight pre-release checker for repositories. It detects potentially leaked credentials and repository hygiene problems before commit, merge, or release. Run it locally or as a reusable GitHub Action.
 
 ## Features
 
 - Detect common leaked credentials
 - Check for README, LICENSE, and `.gitignore`
-- Support project-specific `.repopreflight.yml` configuration
+- Support project-specific `.preshipcheck.yml` configuration
 - Configure warning or fail policies for health checks
 - Ignore additional project paths
 - Provide CLI-friendly exit codes
@@ -17,19 +19,19 @@ RepoPreflight is a lightweight preflight checker for repositories. It detects po
 Install directly from GitHub and scan the current repository:
 
 ```bash
-python -m pip install git+https://github.com/shuyihan8-beep/RepoPreflight.git
-repopreflight .
+python -m pip install git+https://github.com/shuyihan8-beep/PreShipCheck.git
+preshipcheck .
 ```
 
-RepoPreflight requires Python 3.9 or newer.
+PreShipCheck requires Python 3.9 or newer.
 
 ## Development installation
 
 ```bash
-git clone https://github.com/shuyihan8-beep/RepoPreflight.git
-cd RepoPreflight
+git clone https://github.com/shuyihan8-beep/PreShipCheck.git
+cd PreShipCheck
 python -m pip install -e .
-repopreflight .
+preshipcheck .
 ```
 
 ## Supported secret types
@@ -41,11 +43,11 @@ repopreflight .
 | `github-personal-access-token` | GitHub personal access tokens | critical |
 | `aws-access-key-id` | AWS access key IDs | critical |
 
-RepoPreflight reports potential secrets based on recognizable formats. Review each finding before acting on it.
+PreShipCheck reports potential secrets based on recognizable formats. Review each finding before acting on it.
 
 ## Repository health checks
 
-RepoPreflight checks the repository root for common project metadata:
+PreShipCheck checks the repository root for common project metadata:
 
 - README: `README.md`, `README.rst`, `README.txt`, or `README`
 - License: `LICENSE`, `LICENSE.md`, `LICENSE.txt`, or `COPYING`
@@ -55,7 +57,7 @@ Missing health files are warnings by default. They do not block the command unle
 
 ## Configuration
 
-An optional `.repopreflight.yml` file at the repository root can disable health checks, make missing items fail the preflight, and add ignored paths:
+An optional `.preshipcheck.yml` file at the repository root can disable health checks, make missing items fail the preflight, and add ignored paths:
 
 ```yaml
 health:
@@ -90,14 +92,14 @@ Secret findings are printed as `path:line: rule-id [severity]`:
 | `1` | Blocking secret or fail-level health finding |
 | `2` | Configuration error |
 
-These exit codes allow RepoPreflight to work naturally in local scripts and CI pipelines.
+These exit codes allow PreShipCheck to work naturally in local scripts and CI pipelines.
 
 ## GitHub Actions
 
-Another repository can run the stable v0.1.0 RepoPreflight Action with:
+Another repository can run the stable v0.1.0 PreShipCheck Action with:
 
 ```yaml
-name: RepoPreflight
+name: PreShipCheck
 
 on:
   pull_request:
@@ -109,21 +111,21 @@ permissions:
   contents: read
 
 jobs:
-  repopreflight:
+  preshipcheck:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: Run RepoPreflight
-        uses: shuyihan8-beep/RepoPreflight@v0.1.0
+      - name: Run PreShipCheck
+        uses: shuyihan8-beep/PreShipCheck@v0.1.0
 ```
 
-`@v0.1.0` is the first stable public Action reference. When the Action scans the repository root, its `.repopreflight.yml` configuration is loaded automatically.
+When the Action scans the repository root, its `.preshipcheck.yml` configuration is loaded automatically.
 
 ## Security
 
-RepoPreflight detects potential credentials but does not revoke or rotate them. If a real credential has already been committed or published, revoke or rotate it promptly and handle the exposed repository history appropriately.
+PreShipCheck detects potential credentials but does not revoke or rotate them. If a real credential has already been committed or published, revoke or rotate it promptly and handle the exposed repository history appropriately.
 
 ## Tests
 

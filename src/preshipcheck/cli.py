@@ -3,14 +3,14 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from repopreflight.config import ConfigurationError, load_config
-from repopreflight.health import check_repository_health
-from repopreflight.scanner import scan_repository
+from preshipcheck.config import ConfigurationError, load_config
+from preshipcheck.health import check_repository_health
+from preshipcheck.scanner import scan_repository
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="repopreflight",
+        prog="preshipcheck",
         description="Scan a repository for potentially leaked secrets.",
     )
     parser.add_argument("repository", type=Path, help="Path to the repository to scan")
@@ -33,7 +33,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     findings = scan_repository(repository, ignored_paths=config.ignore)
     health_results = check_repository_health(repository, config.health)
 
-    print("RepoPreflight")
+    print("PreShipCheck")
     print("\nSecrets")
     if findings:
         for finding in findings:
